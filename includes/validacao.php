@@ -2,40 +2,10 @@
 declare(strict_types=1);
 
 /**
- * Validação no servidor, proteção CSRF, mensagens flash,
+ * Validação no servidor, mensagens flash,
  * auditoria em BD (tabela logs) e controlo de sessão/RBAC.
  */
 
-function csrf_token(): string
-{
-    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['csrf_token'];
-}
-
-function csrf_campo(): string
-{
-    $token = htmlspecialchars(csrf_token(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    return '<input type="hidden" name="csrf_token" value="' . $token . '">';
-}
-
-function verificar_csrf(?string $token): bool
-{
-    if (!is_string($token) || $token === '' || empty($_SESSION['csrf_token'])) {
-        return false;
-    }
-    return hash_equals((string)$_SESSION['csrf_token'], $token);
-}
-
-function exigir_csrf(): void
-{
-    $token = $_POST['csrf_token'] ?? null;
-    if (!verificar_csrf(is_string($token) ? $token : null)) {
-        registar_evento('csrf_invalido', utilizador_atual_id(), null, 'Pedido bloqueado por token CSRF inválido');
-        mostrar_erro(403);
-    }
-}
 
 function definir_flash(string $tipo, string $mensagem): void
 {
