@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require __DIR__ . '/../../includes/inicio.php';
@@ -134,7 +135,7 @@ render_header('Requisitar Sala', 'salas');
                     <div class="form-group">
                         <label for="data">Data</label>
                         <input type="date" id="data" name="data" class="form-control filter-date"
-                               value="<?= e($hoje) ?>" min="<?= e($hoje) ?>" max="<?= e($dataMax) ?>" required>
+                            value="<?= e($hoje) ?>" min="<?= e($hoje) ?>" max="<?= e($dataMax) ?>" required>
                     </div>
 
                     <div class="form-group">

@@ -9,6 +9,7 @@ require_once __DIR__ . '/cfg.php';
 require_once __DIR__ . '/erros.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/validacao.php';
+require_once __DIR__ . '/sessao.php';
 
 date_default_timezone_set((string)cfg('app.fuso', 'Europe/Lisbon'));
 mb_internal_encoding('UTF-8');
@@ -47,27 +48,7 @@ function enviar_cabecalhos_seguranca(): void
  */
 function iniciar_sessao_segura(): void
 {
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        return;
-    }
-
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443);
-
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.use_only_cookies', '1');
-
-    session_name((string)cfg('sessao.nome', 'SALASSESS'));
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'domain'   => '',
-        'secure'   => $https,
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
-
-    session_start();
+    iniciar_sessao();
 
     $inatividadeSeg = max(60, (int)cfg('sessao.inatividade_min', 30) * 60);
     $agora = time();

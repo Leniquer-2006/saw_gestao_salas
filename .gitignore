@@ -1,4 +1,3 @@
-# Segredos e ficheiros gerados: nunca vão para o Git nem para o ZIP final
 config/config.php
 logs/*.log
 public/uploads/*
