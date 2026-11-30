@@ -80,17 +80,20 @@ function mostrar_erro(int $codigo, ?string $ref = null): never
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store');
         header('X-Content-Type-Options: nosniff');
+        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'");
     }
 
     $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     echo '<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8">'
        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
        . '<title>' . $e($titulo) . '</title>'
-       . '<style>body{font-family:system-ui,sans-serif;background:#f4f5f7;color:#1c1e21;display:flex;'
-       . 'min-height:100vh;align-items:center;justify-content:center;margin:0}'
-       . '.caixa{background:#fff;padding:32px 40px;border-radius:8px;max-width:480px;text-align:center}'
-       . 'h1{margin:0 0 8px;font-size:3rem;color:#1f3a5f}h2{margin:0 0 12px}'
-       . 'small{color:#6b7280}</style></head><body><div class="caixa">'
+       . '<style>body{font-family:system-ui,sans-serif;background:#030B18;color:#F5F7FA;display:flex;'
+       . 'min-height:100vh;align-items:center;justify-content:center;margin:0;padding:24px}'
+       . '.caixa{background:#071426;border:1px solid #142B49;padding:36px 40px;border-radius:12px;max-width:480px;width:100%;text-align:center;'
+       . 'box-shadow:0 20px 50px rgba(0,0,0,0.5)}'
+       . 'h1{margin:0 0 8px;font-size:3.2rem;color:#009DFF}h2{margin:0 0 12px;color:#F5F7FA}'
+       . 'p{color:#A9B9D0;line-height:1.6}a{color:#65BFFF;text-decoration:none;font-weight:600}'
+       . 'a:hover{text-decoration:underline}small{color:#A9B9D0;display:block;margin-top:16px}</style></head><body><div class="caixa">'
        . '<h1>' . $codigo . '</h1><h2>' . $e($titulo) . '</h2><p>' . $e($texto) . '</p>'
        . '<p><a href="/">Voltar ao início</a></p>'
        . ($ref !== null ? '<small>Referência: ' . $e($ref) . '</small>' : '')
