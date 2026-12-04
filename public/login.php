@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../includes/inicio.php';
+require_once __DIR__ . '/../includes/layout.php';
 iniciar_sessao();
 
 if (($u = utilizador_atual()) !== null) {
@@ -39,25 +40,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-$flash = obter_flash();
+render_header('Entrar', 'login');
 ?>
-<!DOCTYPE html>
-<html lang="pt">
-<head><meta charset="utf-8"><title>Entrar</title></head>
-<body>
-<!-- TROCAR pelo cabeçalho do layout do Membro B -->
-<h1>Iniciar sessão</h1>
+<section class="page-section">
+    <div class="container auth-wrap">
+        <article class="card auth-card">
+            <h1 class="card-title">Iniciar <span class="text-accent">Sessão</span></h1>
 
-<?php if ($flash): ?><p><?= $h($flash['mensagem']) ?></p><?php endif; ?>
-<?php if ($erro !== ''): ?><p><?= $h($erro) ?></p><?php endif; ?>
+            <?php render_flash(); ?>
 
-<form method="post">
-  <?= csrf_campo() ?>
-  <label>Email <input type="email" name="email" value="<?= $h($email) ?>" required maxlength="255" autocomplete="username"></label><br>
-  <label>Password <input type="password" name="password" required maxlength="128" autocomplete="current-password"></label><br>
-  <button type="submit">Entrar</button>
-</form>
-<p><a href="/registo.php">Criar conta</a></p>
-<!-- TROCAR pelo rodapé do layout do Membro B -->
-</body>
-</html>
+            <?php if ($erro !== ''): ?>
+                <div class="alert alert-error" role="alert"><?= e($erro) ?></div>
+            <?php endif; ?>
+
+            <form method="post" class="form-stack">
+                <?= csrf_campo() ?>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-control"
+                           value="<?= e($email) ?>" required maxlength="255" autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Palavra-passe</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           required maxlength="128" autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
+
+            <p class="auth-footer">
+                Ainda não tem conta? <a href="/registo.php" class="text-accent">Criar conta</a>
+            </p>
+        </article>
+    </div>
+</section>
+<?php
+render_footer();

@@ -11,6 +11,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/validacao.php';
 require_once __DIR__ . '/sessao.php';
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/auth.php';
 
 date_default_timezone_set((string)cfg('app.fuso', 'Europe/Lisbon'));
 mb_internal_encoding('UTF-8');

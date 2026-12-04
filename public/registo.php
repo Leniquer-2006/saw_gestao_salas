@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../includes/inicio.php';
+require_once __DIR__ . '/../includes/layout.php';
 iniciar_sessao();
 
 if (($u = utilizador_atual()) !== null) {
@@ -54,30 +55,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-$flash = obter_flash();
+render_header('Criar Conta', 'registo');
 ?>
-<!DOCTYPE html>
-<html lang="pt">
-<head><meta charset="utf-8"><title>Registo</title></head>
-<body>
-<!-- TROCAR pelo cabeçalho do layout do Membro B -->
-<h1>Criar conta</h1>
+<section class="page-section">
+    <div class="container auth-wrap">
+        <article class="card auth-card">
+            <h1 class="card-title">Criar <span class="text-accent">Conta</span></h1>
 
-<?php if ($flash): ?><p><?= $h($flash['mensagem']) ?></p><?php endif; ?>
-<?php if ($erros): ?>
-  <ul><?php foreach ($erros as $e): ?><li><?= $h($e) ?></li><?php endforeach; ?></ul>
-<?php endif; ?>
+            <?php render_flash(); ?>
 
-<form method="post" autocomplete="off">
-  <?= csrf_campo() ?>
-  <label>Nome <input type="text" name="nome" value="<?= $h($nome) ?>" required maxlength="100"></label><br>
-  <label>Email <input type="email" name="email" value="<?= $h($email) ?>" required maxlength="255"></label><br>
-  <label>Password <input type="password" name="password" required maxlength="72" autocomplete="new-password"></label><br>
-  <label>Confirmar password <input type="password" name="confirmar" required maxlength="72" autocomplete="new-password"></label><br>
-  <small>Mínimo 10 caracteres, com maiúscula, minúscula, número e símbolo.</small><br>
-  <button type="submit">Registar</button>
-</form>
-<p><a href="/login.php">Já tenho conta</a></p>
-<!-- TROCAR pelo rodapé do layout do Membro B -->
-</body>
-</html>
+            <?php if ($erros): ?>
+                <div class="alert alert-error" role="alert">
+                    <ul class="error-list">
+                        <?php foreach ($erros as $erroItem): ?>
+                            <li><?= e($erroItem) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+
+            <form method="post" autocomplete="off" class="form-stack">
+                <?= csrf_campo() ?>
+                <div class="form-group">
+                    <label for="nome">Nome completo</label>
+                    <input type="text" id="nome" name="nome" class="form-control"
+                           value="<?= e($nome) ?>" required maxlength="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-control"
+                           value="<?= e($email) ?>" required maxlength="255">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Palavra-passe</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           required maxlength="72" autocomplete="new-password">
+                    <span class="form-hint">Mínimo 10 caracteres, com maiúscula, minúscula, número e símbolo.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmar">Confirmar palavra-passe</label>
+                    <input type="password" id="confirmar" name="confirmar" class="form-control"
+                           required maxlength="72" autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Registar</button>
+            </form>
+
+            <p class="auth-footer">
+                Já tem conta? <a href="/login.php" class="text-accent">Iniciar sessão</a>
+            </p>
+        </article>
+    </div>
+</section>
+<?php
+render_footer();

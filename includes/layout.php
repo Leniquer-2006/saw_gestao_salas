@@ -27,9 +27,10 @@ function svg_logo(): string
  */
 function render_header(string $titulo, string $paginaAtiva = 'inicio'): void
 {
-    $sessaoAtiva = session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['utilizador_id']);
-    $nomeUtilizador = $sessaoAtiva ? (string)($_SESSION['nome'] ?? 'Utente') : '';
-    $papel = $sessaoAtiva ? (string)($_SESSION['papel'] ?? 'utente') : '';
+    $u = function_exists('utilizador_atual') ? utilizador_atual() : null;
+    $sessaoAtiva = $u !== null;
+    $nomeUtilizador = $sessaoAtiva ? (string)($u['nome'] ?? 'Utente') : '';
+    $papel = $sessaoAtiva ? (string)($u['papel'] ?? 'utente') : '';
     $appNome = 'Gestor de Salas';
 
     $isActive = static fn (string $chave): string => $paginaAtiva === $chave ? ' class="active"' : '';
@@ -74,10 +75,13 @@ function render_header(string $titulo, string $paginaAtiva = 'inicio'): void
             <div class="nav-actions">
                 <?php if ($sessaoAtiva): ?>
                     <span class="nav-user">Olá, <?= e($nomeUtilizador) ?></span>
-                    <a href="/logout.php" class="btn btn-outline">Sair</a>
+                    <form method="post" action="/logout.php" class="slot-form">
+                        <?= csrf_campo() ?>
+                        <button type="submit" class="btn btn-outline">Sair</button>
+                    </form>
                 <?php else: ?>
                     <a href="/login.php" class="btn btn-outline">Entrar</a>
-                    <a href="/registar.php" class="btn btn-primary">Registar</a>
+                    <a href="/registo.php" class="btn btn-primary">Registar</a>
                 <?php endif; ?>
             </div>
         </nav>
