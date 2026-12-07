@@ -17,6 +17,8 @@ try {
     registar_erro('PUBLIC_INDEX_DB', $ex->getMessage());
 }
 
+$utilizador = utilizador_atual();
+
 render_header('Início', 'inicio');
 ?>
 
@@ -32,8 +34,13 @@ render_header('Início', 'inicio');
                 Reserve, gerencie e organize as salas de forma simples, segura e eficiente.
             </p>
             <div class="hero-actions">
-                <a href="#salas" class="btn btn-primary btn-lg">Ver Salas</a>
-                <a href="/login.php" class="btn btn-secondary btn-lg">Iniciar Sessão</a>
+                <?php if ($utilizador !== null): ?>
+                    <a href="/user/salas.php" class="btn btn-primary btn-lg">Ver Salas e Horários</a>
+                    <a href="/user/requisicoes.php" class="btn btn-secondary btn-lg">As Minhas Requisições</a>
+                <?php else: ?>
+                    <a href="#salas" class="btn btn-primary btn-lg">Ver Salas</a>
+                    <a href="/login.php" class="btn btn-secondary btn-lg">Iniciar Sessão</a>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -60,7 +67,11 @@ render_header('Início', 'inicio');
         <div class="section-header">
             <h2 class="section-title">Catálogo de <span class="text-accent">Salas</span></h2>
             <p class="section-subtitle">
-                Conheça os espaços disponíveis na instituição. Para consultar horários e efetuar reservas, inicie sessão.
+                <?php if ($utilizador !== null): ?>
+                    Espaços disponíveis na instituição. Aceda a <a href="/user/salas.php" class="text-accent">Salas</a> para consultar horários e reservar.
+                <?php else: ?>
+                    Conheça os espaços disponíveis na instituição. Para consultar horários e efetuar reservas, inicie sessão.
+                <?php endif; ?>
             </p>
         </div>
 
