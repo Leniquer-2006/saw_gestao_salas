@@ -29,7 +29,10 @@ function utilizador_atual(bool $recarregar = false): ?array
 
     $id = (int)($_SESSION['utilizador_id'] ?? 0);
     if ($id <= 0) {
-        return null;
+        $id = remember_login_automatico();   // "Remember me": uma cookie válida abre a sessão
+        if ($id <= 0) {
+            return null;
+        }
     }
 
     $st = db()->prepare('SELECT id, nome, email, papel, foto, ativo FROM utilizadores WHERE id = ?');

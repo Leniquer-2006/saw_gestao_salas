@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Sub-menu das páginas de administração. Usa e() do layout.php, por isso carregar o layout primeiro.
+ */
+function render_admin_menu(string $ativa): void
+{
+    $itens = [
+        'perfil'       => ['/admin/index.php',        'Perfil'],
+        'utilizadores' => ['/admin/utilizadores.php', 'Utilizadores'],
+        'salas'        => ['/admin/salas.php',        'Salas'],
+        'ocupacao'     => ['/admin/ocupacao.php',     'Ocupação'],
+        'logs'         => ['/admin/logs.php',         'Registos'],
+    ];
+
+    $partes = [];
+    foreach ($itens as $chave => [$url, $rotulo]) {
+        $partes[] = $chave === $ativa
+            ? '<strong>' . e($rotulo) . '</strong>'
+            : '<a href="' . e($url) . '" class="text-accent">' . e($rotulo) . '</a>';
+    }
+    echo '<p class="admin-menu">', implode(' | ', $partes), '</p>';
+}
