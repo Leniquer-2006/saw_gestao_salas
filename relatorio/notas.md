@@ -1,57 +1,61 @@
-# Caderno de bordo – Membro A
+## 9. Sessão segura
 
-Formato de cada decisão: **O quê / Porquê / Como testei / Evidência**.
-Guardar as capturas de ecrã em `relatorio\capturas\` (esta pasta fica fora de `public`).
-
----
-
-## 1. Estrutura de pastas
-- **O quê:** `config`, `includes` e `logs` fora da raiz web; `public` (com `admin`, `user`, `uploads`, `erros`) é a única pasta servida pelo Apache (DocumentRoot).
-- **Porquê:** a configuração (com credenciais), o código partilhado e os logs não podem ser descarregados pelo browser. Mesmo que o PHP deixasse de funcionar e o Apache mostrasse o código como texto, só o conteúdo de `public` ficaria exposto.
-- **Como testei:** `https://salas/config/config.php` devolve 404.
-- **Evidência:** `tree C:\salas /F`; captura do 404.
+- **O quê:** cookie de sessão com `HttpOnly`, `Secure` e `SameSite=Lax`; `use_strict_mode` e `use_only_cookies`; expiração por inatividade (`sessao.inatividade_min`) com `gc_maxlifetime` alinhado; ID regenerado no login.
+- **Porquê:** `HttpOnly` impede que um script injetado (XSS) leia a cookie; `Secure` impede que viaje em HTTP; `SameSite` evita que seja enviada em pedidos de outros sites (CSRF); o modo estrito e a regeneração do ID evitam a fixação de sessão.
+- **Como testei:** F12 → Cookies (flags e ID diferente depois do login); `inatividade_min` a 1 minuto e o contador de visitas reinicia.
 - [ ] Evidência recolhida
 
-## 2. Modelo da base de dados
-- **O quê:** 6 tabelas (`utilizadores`, `salas`, `requisicoes`, `tokens_recuperacao`, `tokens_remember`, `logs`), `ENGINE=InnoDB`, chaves estrangeiras com `ON DELETE CASCADE`.
-- **Porquê:** InnoDB suporta chaves estrangeiras e transações. O CASCADE evita requisições órfãs. A tabela `logs` não tem chave estrangeira de propósito: regista também eventos de utilizadores inexistentes e sobrevive ao apagar de utilizadores. A coluna `ativo` permite bloquear contas sem as apagar. O `papel` só aceita `utente` ou `admin` e nunca vem do formulário de registo.
-- **Evidência:** phpMyAdmin → `gestao_salas` → Mais → Designer (captura do diagrama).
+## 10. Proteção CSRF
+
+- **O quê:** token de 256 bits na sessão (`random_bytes`), campo escondido em cada formulário POST, validação com `hash_equals`, tipo do input verificado (`is_string`), falhas registadas em `logs` e resposta 403.
+- **Porquê:** o browser envia a cookie automaticamente, mesmo em pedidos iniciados por outro site; o token é um segredo que esse site não consegue ler (same-origin policy). `SameSite` e token são duas camadas independentes. `hash_equals` compara em tempo constante.
+- **Como testei:** formulário sem o campo, com o valor alterado, `csrf_token[]=1` por `curl` e um formulário externo: todos dão 403.
 - [ ] Evidência recolhida
 
-## 3. Reservas em blocos de 1 hora + UNIQUE
-- **O quê:** `UNIQUE (sala_id, data, hora_inicio)` em `requisicoes`.
-- **Porquê:** evita reservas duplicadas simultâneas (race condition). Se dois utentes pedirem a mesma sala e hora ao mesmo tempo, ambos podem ver "livre", mas só o primeiro INSERT é aceite; o segundo falha com o erro 1062, que a aplicação transforma em "sala já ocupada". A garantia está na base de dados e não só no PHP.
-- **Para a defesa:** a alternativa (intervalos livres) exigiria uma transação com `SELECT ... FOR UPDATE` para detetar sobreposições. Escolhemos blocos fixos por serem mais simples de provar e proteger.
-- **Como testei:** inserir à mão duas linhas iguais em `requisicoes`; a segunda dá `#1062 Duplicate entry`.
+## 11. Controlo de acesso (auth.php)
+
+- **O quê:** a sessão só guarda o ID; o utilizador, o papel e o estado (`ativo`) são lidos da BD em cada pedido. `exigir_autenticacao()` e `exigir_papel()` falham de forma fechada (login ou 403 + registo).
+- **Porquê:** se o papel ficasse na sessão, um utilizador bloqueado ou despromovido manteria o acesso até a sessão acabar. Assim, o efeito é imediato.
+- **Como testei:** mudar `papel` e `ativo` na BD e recarregar sem fazer login outra vez.
 - [ ] Evidência recolhida
 
-## 4. Utilizador `salas_app` com privilégios mínimos
-- **O quê:** conta com `SELECT, INSERT, UPDATE, DELETE` apenas sobre `gestao_salas`.
-- **Porquê:** limita o estrago de uma eventual injeção de SQL: não pode fazer `DROP TABLE`, ler outras bases nem criar utilizadores. As tabelas criam-se com o `root`, usado só na instalação.
-- **Cuidado:** a password nunca entra no relatório nem no ZIP.
-- **Evidência:** resultado de `SHOW GRANTS FOR 'salas_app'@'localhost';`
+## 12. Registo e passwords
+
+- **O quê:** validação no servidor (nome, email, força da password: 10+ caracteres, maiúscula, minúscula, número e símbolo; máximo 72 bytes); `password_hash` (bcrypt, custo 12, com sal aleatório incluído); o papel nunca vem do formulário.
+- **Porquê:** a validação no browser pode ser ignorada por um atacante. O hash com sal impede que duas contas com a mesma password tenham o mesmo hash e inutiliza tabelas pré-calculadas. O bcrypt só usa 72 bytes, por isso é esse o limite.
+- **Como testei:** password fraca rejeitada; `password_hash` com `$2y$12$`; duas contas com a mesma password têm hashes diferentes; email repetido dá mensagem genérica.
 - [ ] Evidência recolhida
 
-## 5. Configuração central
-- **O quê:** `config/config.php` com BD, tempos de sessão, limites de login, validade dos tokens, horário das reservas e limites de upload; lida com `cfg('grupo.chave')`.
-- **Porquê:** um só sítio para parametrizar o sistema (requisito do enunciado), fora de `public`, e fora do Git (`.gitignore`).
+## 13. Login e limite de tentativas
+
+- **O quê:** mensagem de erro igual para email inexistente, password errada e conta bloqueada; hash falso para o tempo de resposta ser igual; limite de 5 falhas por conta+IP e 20 por IP em 15 minutos (contado na tabela `logs`); `session_regenerate_id` e novo token CSRF depois do login.
+- **Porquê:** evita enumerar contas e trava a força bruta; a deteção e o bloqueio usam os mesmos registos.
+- **Como testei:** 5 logins falhados seguidos e o 6.º dá 429, com `login_falhado` e `login_bloqueado` nos logs; `' OR '1'='1` no email falha como um login normal.
 - [ ] Evidência recolhida
 
-## 6. Ligação PDO
-- **O quê:** `ERRMODE_EXCEPTION` e `EMULATE_PREPARES = false`; falha de ligação gera nova exceção sem a original.
-- **Porquê:** as consultas são mesmo preparadas (dados separados do SQL), o que defende contra SQL Injection; os erros não passam em silêncio; a password não pode aparecer num log.
-- **Como testei:** password errada no `config.php` → página 500; o log mostra `Access denied` sem a password.
+## 14. Remember Me
+
+- **O quê:** cookie `selector:validator` (`HttpOnly`, `Secure`, `SameSite`); na BD só o hash SHA-256 do validator; o token é gasto e substituído a cada uso; validator errado com selector válido apaga todos os tokens do utilizador e fica registado; revogação no logout e no bloqueio.
+- **Porquê:** nunca a password na cookie; mesmo com a BD lida, não se forja a cookie; a rotação limita o uso de um token roubado.
+- **Como testei:** apagar só a cookie de sessão e continuar autenticado; o selector muda a cada uso; alterar um carácter do validator leva ao login e ao evento `remember_roubo_suspeito`.
 - [ ] Evidência recolhida
 
-## 7. Tratamento de erros
-- **O quê:** `display_errors` desligado; erros registados em `logs/erros.log` com uma referência; avisos do PHP convertidos em exceções; erros fatais apanhados no `shutdown`; páginas 403/404/500 personalizadas.
-- **Porquê:** os erros no ecrã revelam caminhos, nomes de utilizadores da BD e estrutura do código. O utilizador vê uma página genérica com uma referência, e quem administra encontra a causa no log. Uma entrada de log = uma linha (evita "log injection").
-- **Como testei:** `?erro=1` e `?aviso=1` em `teste_passo2.php`; `https://salas/nao-existe`; `https://salas/erros/`.
-- **Nota:** o log também é sensível; nunca pôr segredos em mensagens de erro.
+## 15. Forgot Me
+
+- **O quê:** token de 256 bits, só o hash na BD, válido 15 minutos e uma só vez, um pedido ativo por utilizador, resposta igual exista ou não o email, limite de 5 pedidos por IP, e "email" simulado em `logs/emails.log`. A nova password e a revogação do Remember Me acontecem numa transação.
+- **Porquê:** não revela quem tem conta; um link roubado deixa de servir depois de usado ou expirado; o endereço do link vem de `app.base_url` e não do cabeçalho `Host` (evita _reset poisoning_).
+- **Como testei:** link usado duas vezes (a segunda falha); `expira_em` no passado; um carácter alterado no token; email inexistente dá a mesma mensagem.
 - [ ] Evidência recolhida
 
-## 8. Host `salas` com HTTPS
-- **O quê:** VirtualHost na porta 443 com certificado autoassinado, redirecionamento de HTTP para HTTPS, `Options -Indexes`, `AllowOverride None`.
-- **Porquê:** encripta o tráfego (login, passwords, cookies). `AllowOverride None` impede que `.htaccess` altere a configuração. O DocumentRoot é só `public`.
-- **Como testei:** `http://salas` redireciona; `httpd.exe -S` lista `port 443 namevhost salas`.
+## 16. Painel de administração
+
+- **O quê:** todas as páginas começam por `exigir_papel('admin')`; bloquear/desbloquear só utentes e nunca a própria conta; ações por POST com CSRF; tudo registado.
+- **Porquê:** controlo de acesso verificado na BD a cada pedido; um administrador não pode ficar trancado fora.
+- **Como testei:** um utente a abrir `/admin/` recebe 403 (e `acesso_negado_papel` nos logs); bloquear um utilizador com sessão aberta faz cair a sessão dele no pedido seguinte.
 - [ ] Evidência recolhida
+
+## Limitações (a assumir no relatório)
+
+- O endereço com o token de recuperação fica no log de acessos do Apache, e o `emails.log` guarda o link em claro (é a simulação do envio). Em produção: envio real de email e sem parâmetros no log.
+- O certificado é autoassinado: o browser avisa, mas a ligação está encriptada.
+- A resposta do "esqueci-me da password" demora um pouco mais quando o email existe (em teoria, mede-se); em produção, o envio faz-se em segundo plano.
