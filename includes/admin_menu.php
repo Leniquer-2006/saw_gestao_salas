@@ -10,7 +10,7 @@ function render_admin_menu(string $ativa): void
     $itens = [
         'perfil'       => ['/admin/index.php',        'Perfil'],
         'utilizadores' => ['/admin/utilizadores.php', 'Utilizadores'],
-        'salas'        => ['/admin/salas.php',        'Salas'],
+        'salas'        => ['/admin/salas.php',        'Gestão de Salas'],
         'ocupacao'     => ['/admin/ocupacao.php',     'Ocupação'],
         'logs'         => ['/admin/logs.php',         'Registos'],
     ];

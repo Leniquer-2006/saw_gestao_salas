@@ -110,88 +110,124 @@ render_header('Salas', 'admin');
 ?>
 <section class="page-section">
     <div class="container">
-        <article class="card">
-            <h1 class="card-title"><span class="text-accent">Salas</span></h1>
+        <div class="page-header">
+            <h1 class="section-title">Gestão de <span class="text-accent">Salas</span></h1>
+            <p class="section-subtitle">Crie, edite ou altere a disponibilidade das salas da instituição.</p>
+        </div>
 
-            <?php render_flash(); ?>
-            <?php render_admin_menu('salas'); ?>
+        <?php render_flash(); ?>
+        <?php render_admin_menu('salas'); ?>
 
-            <?php if ($erros): ?>
-                <div class="alert alert-error" role="alert">
-                    <ul><?php foreach ($erros as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul>
-                </div>
-            <?php endif; ?>
+        <?php if ($erros): ?>
+            <div class="alert alert-error" role="alert">
+                <ul class="error-list"><?php foreach ($erros as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul>
+            </div>
+        <?php endif; ?>
 
-            <h2><?= $editar ? 'Editar sala' : 'Nova sala' ?></h2>
-            <form method="post" class="form-stack">
-                <?= csrf_campo() ?>
-                <input type="hidden" name="acao" value="<?= $editar ? 'atualizar' : 'criar' ?>">
-                <input type="hidden" name="id" value="<?= (int)$f['id'] ?>">
+        <div class="admin-split">
+            <article class="card admin-form-card">
+                <h2 class="card-title"><?= $editar ? 'Editar Sala' : 'Nova Sala' ?></h2>
+                <form method="post" class="form-stack">
+                    <?= csrf_campo() ?>
+                    <input type="hidden" name="acao" value="<?= $editar ? 'atualizar' : 'criar' ?>">
+                    <input type="hidden" name="id" value="<?= (int)$f['id'] ?>">
 
-                <div class="form-group">
-                    <label for="nome">Nome</label>
-                    <input type="text" id="nome" name="nome" class="form-control"
-                        value="<?= e((string)$f['nome']) ?>" required maxlength="100">
-                </div>
-                <div class="form-group">
-                    <label for="capacidade">Capacidade</label>
-                    <input type="number" id="capacidade" name="capacidade" class="form-control"
-                        value="<?= e((string)$f['capacidade']) ?>" required min="1" max="1000">
-                </div>
-                <div class="form-group">
-                    <label for="localizacao">Localização</label>
-                    <input type="text" id="localizacao" name="localizacao" class="form-control"
-                        value="<?= e((string)$f['localizacao']) ?>" required maxlength="100">
-                </div>
-                <div class="form-group">
-                    <label for="descricao">Descrição</label>
-                    <input type="text" id="descricao" name="descricao" class="form-control"
-                        value="<?= e((string)$f['descricao']) ?>" maxlength="255">
-                </div>
-                <div class="form-group">
-                    <label for="estado">Estado</label>
-                    <select id="estado" name="estado" class="form-control">
-                        <?php foreach ($estados as $valor => $rotulo): ?>
-                            <option value="<?= e($valor) ?>" <?= $f['estado'] === $valor ? ' selected' : '' ?>><?= e($rotulo) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="nome">Nome</label>
+                        <input type="text" id="nome" name="nome" class="form-control"
+                            value="<?= e((string)$f['nome']) ?>" required maxlength="100" placeholder="Ex.: Sala B102">
+                    </div>
+                    <div class="form-group">
+                        <label for="capacidade">Capacidade</label>
+                        <input type="number" id="capacidade" name="capacidade" class="form-control"
+                            value="<?= e((string)$f['capacidade']) ?>" required min="1" max="1000" placeholder="Ex.: 30">
+                    </div>
+                    <div class="form-group">
+                        <label for="localizacao">Localização</label>
+                        <input type="text" id="localizacao" name="localizacao" class="form-control"
+                            value="<?= e((string)$f['localizacao']) ?>" required maxlength="100" placeholder="Ex.: Edifício B, Piso 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="descricao">Descrição</label>
+                        <input type="text" id="descricao" name="descricao" class="form-control"
+                            value="<?= e((string)$f['descricao']) ?>" maxlength="255" placeholder="Projetor, quadro interativo...">
+                    </div>
+                    <div class="form-group">
+                        <label for="estado">Estado</label>
+                        <select id="estado" name="estado" class="form-control">
+                            <?php foreach ($estados as $valor => $rotulo): ?>
+                                <option value="<?= e($valor) ?>" <?= $f['estado'] === $valor ? ' selected' : '' ?>><?= e($rotulo) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
 
-                <button type="submit" class="btn btn-primary"><?= $editar ? 'Guardar alterações' : 'Criar sala' ?></button>
-                <?php if ($editar): ?><a href="/admin/salas.php" class="text-accent">Cancelar</a><?php endif; ?>
-            </form>
+                    <div class="hero-actions">
+                        <button type="submit" class="btn btn-primary"><?= $editar ? 'Guardar Alterações' : 'Criar Sala' ?></button>
+                        <?php if ($editar): ?>
+                            <a href="/admin/salas.php" class="btn btn-outline">Cancelar</a>
+                        <?php endif; ?>
+                    </div>
+                </form>
+            </article>
 
-            <h2>Lista de salas</h2>
-            <table class="table">
-                <tr>
-                    <th>Nome</th>
-                    <th>Capacidade</th>
-                    <th>Localização</th>
-                    <th>Estado</th>
-                    <th>Requisições futuras</th>
-                    <th>Ações</th>
-                </tr>
-                <?php foreach ($salas as $s): ?>
-                    <tr>
-                        <td><?= e((string)$s['nome']) ?></td>
-                        <td><?= (int)$s['capacidade'] ?></td>
-                        <td><?= e((string)$s['localizacao']) ?></td>
-                        <td><?= e($estados[$s['estado']] ?? (string)$s['estado']) ?></td>
-                        <td><?= (int)$s['futuras'] ?></td>
-                        <td>
-                            <a href="/admin/salas.php?editar=<?= (int)$s['id'] ?>" class="text-accent">Editar</a>
-                            <form method="post">
-                                <?= csrf_campo() ?>
-                                <input type="hidden" name="acao" value="apagar">
-                                <input type="hidden" name="id" value="<?= (int)$s['id'] ?>">
-                                <label><input type="checkbox" name="confirmo" value="1" required> confirmo</label>
-                                <button type="submit" class="btn btn-primary">Apagar</button>
-                            </form>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </table>
-        </article>
+            <article class="card">
+                <h2 class="card-title">Salas Registadas (<?= count($salas) ?>)</h2>
+                <?php if (empty($salas)): ?>
+                    <div class="empty-state">
+                        <p>Ainda não existem salas registadas. Use o formulário ao lado para criar a primeira.</p>
+                    </div>
+                <?php else: ?>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Sala</th>
+                                <th>Lotação</th>
+                                <th>Estado</th>
+                                <th>Reservas</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($salas as $s): ?>
+                                <?php
+                                $estadoKey = (string)$s['estado'];
+                                $estadoClass = match ($estadoKey) {
+                                    'disponivel'   => 'status-disponivel',
+                                    'indisponivel' => 'status-indisponivel',
+                                    default        => 'status-brevemente',
+                                };
+                                ?>
+                                <tr>
+                                    <td>
+                                        <strong><?= e((string)$s['nome']) ?></strong>
+                                        <div class="th-room-meta"><?= e((string)$s['localizacao']) ?></div>
+                                    </td>
+                                    <td><?= (int)$s['capacidade'] ?> lug.</td>
+                                    <td>
+                                        <span class="status-pill <?= $estadoClass ?>">
+                                            <?= e($estados[$estadoKey] ?? $estadoKey) ?>
+                                        </span>
+                                    </td>
+                                    <td><?= (int)$s['futuras'] ?></td>
+                                    <td>
+                                        <div class="room-actions">
+                                            <a href="/admin/salas.php?editar=<?= (int)$s['id'] ?>" class="btn btn-secondary btn-sm">Editar</a>
+                                            <form method="post" class="slot-form">
+                                                <?= csrf_campo() ?>
+                                                <input type="hidden" name="acao" value="apagar">
+                                                <input type="hidden" name="id" value="<?= (int)$s['id'] ?>">
+                                                <label><input type="checkbox" name="confirmo" value="1" required> confirmo</label>
+                                                <button type="submit" class="btn btn-danger btn-sm">Apagar</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
+            </article>
+        </div>
     </div>
 </section>
 <?php

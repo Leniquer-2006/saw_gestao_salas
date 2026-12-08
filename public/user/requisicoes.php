@@ -5,7 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../../includes/inicio.php';
 require_once __DIR__ . '/../../includes/layout.php';
 
-$utilizadorId = exigir_autenticacao();
+// Reservas são uma área exclusiva de utentes.
+$utilizadorId = exigir_papel('utente');
 $agora = new DateTimeImmutable('now');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

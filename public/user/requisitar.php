@@ -5,7 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../../includes/inicio.php';
 require_once __DIR__ . '/../../includes/layout.php';
 
-$utilizadorId = exigir_autenticacao();
+// Apenas utentes podem criar reservas.
+$utilizadorId = exigir_papel('utente');
 
 $hoje = (new DateTimeImmutable('today'))->format('Y-m-d');
 $maxDias = max(1, (int)cfg('reservas.dias_antecedencia_max', 30));
