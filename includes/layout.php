@@ -62,18 +62,24 @@ function render_header(string $titulo, string $paginaAtiva = 'inicio'): void
         <nav class="nav-menu" data-nav-menu aria-label="Navegação principal">
             <ul class="nav-links">
                 <li><a href="/"<?= $isActive('inicio') ?>>Início</a></li>
-                <li><a href="<?= $sessaoAtiva ? '/user/salas.php' : '/#salas' ?>"<?= $isActive('salas') ?>>Salas</a></li>
-                <?php if ($sessaoAtiva): ?>
+                <?php if ($sessaoAtiva && $papel === 'admin'): ?>
+                    <li><a href="/admin/index.php"<?= $isActive('admin') ?>>Administração</a></li>
+                    <li><a href="/admin/salas.php"<?= $isActive('admin_salas') ?>>Gerir Salas</a></li>
+                    <li><a href="/admin/utilizadores.php"<?= $isActive('admin_utilizadores') ?>>Utilizadores</a></li>
+                <?php elseif ($sessaoAtiva): ?>
+                    <li><a href="/user/salas.php"<?= $isActive('salas') ?>>Salas</a></li>
                     <li><a href="/user/requisicoes.php"<?= $isActive('requisicoes') ?>>As Minhas Requisições</a></li>
                     <li><a href="/user/perfil.php"<?= $isActive('perfil') ?>>Perfil</a></li>
-                    <?php if ($papel === 'admin'): ?>
-                        <li><a href="/admin/"<?= $isActive('admin') ?>>Administração</a></li>
-                    <?php endif; ?>
+                <?php else: ?>
+                    <li><a href="/#salas"<?= $isActive('salas') ?>>Salas</a></li>
                 <?php endif; ?>
             </ul>
 
             <div class="nav-actions">
                 <?php if ($sessaoAtiva): ?>
+                    <?php if ($papel === 'admin'): ?>
+                        <span class="nav-badge-admin">Admin</span>
+                    <?php endif; ?>
                     <span class="nav-user">Olá, <?= e($nomeUtilizador) ?></span>
                     <form method="post" action="/logout.php" class="slot-form">
                         <?= csrf_campo() ?>

@@ -4,7 +4,8 @@ declare(strict_types=1);
 require __DIR__ . '/../../includes/inicio.php';
 require_once __DIR__ . '/../../includes/layout.php';
 
-$utilizadorId = exigir_autenticacao();
+// Apenas utentes podem consultar e agendar salas.
+$utilizadorId = exigir_papel('utente');
 
 $hoje = (new DateTimeImmutable('today'))->format('Y-m-d');
 $maxDias = max(1, (int)cfg('reservas.dias_antecedencia_max', 30));
@@ -78,68 +79,75 @@ render_header('Disponibilidade de Salas', 'salas');
             </div>
         <?php else: ?>
             <div class="schedule-legend">
-                <span class="legend-item"><span class="legend-dot legend-free"></span> Livre</span>
+                <span class="legend-item"><span class="legend-dot legend-free"></span> Livre (clique para reservar)</span>
                 <span class="legend-item"><span class="legend-dot legend-mine"></span> A minha reserva</span>
-                <span class="legend-item"><span class="legend-dot legend-busy"></span> Ocupada</span>
+                <span class="legend-item"><span class="legend-dot legend-busy"></span> Ocupada (&times;)</span>
                 <span class="legend-item"><span class="legend-dot legend-past"></span> Horário expirado</span>
             </div>
 
-            <div class="schedule-table-wrap">
-                <table class="schedule-table">
-                    <thead>
-                        <tr>
-                            <th>Hora</th>
-                            <?php foreach ($salas as $sala): ?>
-                                <th>
-                                    <div class="th-room-name"><?= e((string)$sala['nome']) ?></div>
-                                    <div class="th-room-meta">
-                                        <?= (int)$sala['capacidade'] ?> lug. &middot; <?= e((string)$sala['localizacao']) ?>
-                                    </div>
-                                </th>
+            <div class="user-rooms-list">
+                <?php foreach ($salas as $sala): ?>
+                    <?php $salaId = (int)$sala['id']; ?>
+                    <article class="card user-room-card">
+                        <div class="user-room-head">
+                            <div>
+                                <h2 class="user-room-title"><?= e((string)$sala['nome']) ?></h2>
+                                <p class="room-meta">
+                                    <span><?= e((string)$sala['localizacao']) ?></span>
+                                    <?php if ((string)$sala['descricao'] !== ''): ?>
+                                        <span>&middot; <?= e((string)$sala['descricao']) ?></span>
+                                    <?php endif; ?>
+                                </p>
+                            </div>
+                            <span class="room-capacity"><?= (int)$sala['capacidade'] ?> lugares</span>
+                        </div>
+
+                        <div class="slots-grid">
+                            <?php foreach ($horas as $hora): ?>
+                                <?php
+                                $horaCurta = substr($hora, 0, 5);
+                                $horaFim = sprintf('%02d:00', ((int)substr($hora, 0, 2)) + 1);
+                                $blocoFuturo = validar_hora_reserva($dataSelecionada, $hora);
+                                $donoId = $ocupadas[$salaId][$hora] ?? null;
+                                $intervalo = "{$horaCurta}–{$horaFim}";
+                                ?>
+
+                                <?php if ($donoId === $utilizadorId): ?>
+                                    <a href="/user/requisicoes.php"
+                                       class="slot-chip is-mine"
+                                       title="A minha reserva (<?= e($intervalo) ?>)">
+                                        <span class="slot-icon">&#9733;</span>
+                                        <span><?= e($horaCurta) ?></span>
+                                    </a>
+                                <?php elseif ($donoId !== null): ?>
+                                    <span class="slot-chip is-busy"
+                                          title="Ocupada (<?= e($intervalo) ?>)">
+                                        <span class="slot-icon">&times;</span>
+                                        <span><?= e($horaCurta) ?></span>
+                                    </span>
+                                <?php elseif (!$blocoFuturo): ?>
+                                    <span class="slot-chip is-past"
+                                          title="Horário expirado (<?= e($intervalo) ?>)">
+                                        <span><?= e($horaCurta) ?></span>
+                                    </span>
+                                <?php else: ?>
+                                    <form method="post" action="/user/requisitar.php" class="slot-form">
+                                        <?= csrf_campo() ?>
+                                        <input type="hidden" name="sala_id" value="<?= $salaId ?>">
+                                        <input type="hidden" name="data" value="<?= e($dataSelecionada) ?>">
+                                        <input type="hidden" name="hora_inicio" value="<?= e($hora) ?>">
+                                        <button type="submit"
+                                                class="slot-chip is-free"
+                                                title="Livre (<?= e($intervalo) ?>) — Clique para reservar">
+                                            <span class="slot-icon">&#10003;</span>
+                                            <span><?= e($horaCurta) ?></span>
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
                             <?php endforeach; ?>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($horas as $hora): ?>
-                            <?php
-                            $horaCurta = substr($hora, 0, 5);
-                            $horaFim = sprintf('%02d:00', ((int)substr($hora, 0, 2)) + 1);
-                            $blocoFuturo = validar_hora_reserva($dataSelecionada, $hora);
-                            ?>
-                            <tr>
-                                <td class="td-hour">
-                                    <strong><?= e($horaCurta) ?></strong>
-                                    <span><?= e($horaFim) ?></span>
-                                </td>
-                                <?php foreach ($salas as $sala): ?>
-                                    <?php
-                                    $salaId = (int)$sala['id'];
-                                    $donoId = $ocupadas[$salaId][$hora] ?? null;
-                                    ?>
-                                    <td>
-                                        <?php if ($donoId === $utilizadorId): ?>
-                                            <a href="/user/requisicoes.php" class="slot-badge slot-mine" title="Ver nas minhas requisições">
-                                                A minha reserva
-                                            </a>
-                                        <?php elseif ($donoId !== null): ?>
-                                            <span class="slot-badge slot-busy">Ocupada</span>
-                                        <?php elseif (!$blocoFuturo): ?>
-                                            <span class="slot-badge slot-past">Expirado</span>
-                                        <?php else: ?>
-                                            <form method="post" action="/user/requisitar.php" class="slot-form">
-                                                <?= csrf_campo() ?>
-                                                <input type="hidden" name="sala_id" value="<?= $salaId ?>">
-                                                <input type="hidden" name="data" value="<?= e($dataSelecionada) ?>">
-                                                <input type="hidden" name="hora_inicio" value="<?= e($hora) ?>">
-                                                <button type="submit" class="slot-btn">Reservar</button>
-                                            </form>
-                                        <?php endif; ?>
-                                    </td>
-                                <?php endforeach; ?>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
             </div>
         <?php endif; ?>
     </div>

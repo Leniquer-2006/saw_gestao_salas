@@ -6,7 +6,8 @@ require_once __DIR__ . '/../../includes/layout.php';
 require_once __DIR__ . '/../../includes/upload.php';
 
 // Proteção IDOR: o ID vem exclusivamente da sessão, ignorando qualquer ?id= na URL.
-$utilizadorId = exigir_autenticacao();
+// Dados pessoais são áreas exclusivas de utentes.
+$utilizadorId = exigir_papel('utente');
 
 $stmt = db()->prepare(
     'SELECT id, nome, email, password_hash, papel, foto, criado_em FROM utilizadores WHERE id = ? LIMIT 1'

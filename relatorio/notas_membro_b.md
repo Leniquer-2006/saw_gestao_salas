@@ -20,7 +20,7 @@ Guardar as capturas de ecrã em `relatorio\capturas\` (esta pasta fica fora de `
 - [ ] Evidência recolhida
 
 ## 3. Área pública sem exposição de ocupação
-- **O quê:** `public/index.php` consulta apenas `id, nome, capacidade, localizacao, descricao` da tabela `salas` e mostra o catálogo público sem estado (`disponivel`/`indisponivel`) nem reservas. Os botões do Hero adaptam-se ao estado da sessão (visitante vê *Ver Salas* e *Iniciar Sessão*; utilizador autenticado vê *Ver Salas e Horários* e *As Minhas Requisições*).
+- **O quê:** `public/index.php` consulta apenas `id, nome, capacidade, localizacao, descricao` da tabela `salas` e mostra o catálogo público sem estado (`disponivel`/`indisponivel`) nem reservas. Os botões do Hero adaptam-se ao estado da sessão e ao papel: visitante vê *Ver Salas* e *Iniciar Sessão*; utente vê *Ver Salas e Horários* e *As Minhas Requisições*; administrador vê *Painel de Administração* e *Gerir Salas*.
 - **Porquê:** Cumpre o requisito de privacidade/segurança do enunciado: visitantes anónimos não devem ver quem reservou nem a disponibilidade horária das salas.
 - **Como testei:** Acesso a `http://localhost:8899/` sem sessão iniciada e com sessão iniciada (`Teste0`).
 - **Evidência:** Capturas de `public/index.php` autenticado e não autenticado.
@@ -62,8 +62,15 @@ Guardar as capturas de ecrã em `relatorio\capturas\` (esta pasta fica fora de `
 - [ ] Evidência recolhida
 
 ## 9. Integração com Autenticação (`auth.php`, `login.php`, `registo.php`, `logout.php`)
-- **O quê:** Ligação de `includes/auth.php` em `includes/inicio.php`, ajuste de `destino_apos_login()` para redirecionar utentes para `/index.php`, conversão do botão *Sair* em `includes/layout.php` para formulário `POST` com `csrf_campo()`, e aplicação do layout/tema escuro em `public/login.php` e `public/registo.php`.
+- **O quê:** Ligação de `includes/auth.php` em `includes/inicio.php`, ajuste de `destino_apos_login()` para redirecionar utentes para `/index.php` e administradores para `/admin/index.php`, conversão do botão *Sair* em `includes/layout.php` para formulário `POST` com `csrf_campo()`, e aplicação do layout/tema escuro em `public/login.php` e `public/registo.php`.
 - **Porquê:** Garante fluxo completo e seguro de registo, login, proteção CSRF no logout e consistência visual entre as partes dos dois membros.
 - **Como testei:** Fluxo completo no browser (`registo.php` → `login.php` → `index.php` → `logout.php`) com MySQL/MariaDB local.
 - **Evidência:** Capturas do ecrã de registo, login e página inicial autenticado.
+- [ ] Evidência recolhida
+
+## 10. Navegação e acessos específicos por papel
+- **O quê:** `includes/layout.php` apresenta no menu administrativo as opções *Administração*, *Gerir Salas* e *Utilizadores*; o logótipo e *Início* continuam a abrir a página inicial. Em `public/index.php`, o administrador continua a ver o Hero e o catálogo, mas não vê o link de utente *Salas* na descrição do catálogo; os utentes continuam a ver esse link. As páginas de perfil, avatar, grelha horária, requisições e criação de reservas em `public/user/` exigem agora o papel `utente`. Em `includes/admin_menu.php`, a opção *Salas* passou a chamar-se *Gestão de Salas*.
+- **Porquê:** Mantém a página inicial/catálogo conforme o enunciado, separa as operações administrativas das reservas de utente e impede que um administrador use diretamente as páginas de reserva.
+- **Como testei:** Executado `php -l` nos 32 ficheiros PHP do projeto, sem erros de sintaxe. A navegação autenticada para cada papel ainda deve ser confirmada no browser.
+- **Evidência:** Captura da página inicial e dos menus com uma sessão de administrador e uma de utente.
 - [ ] Evidência recolhida

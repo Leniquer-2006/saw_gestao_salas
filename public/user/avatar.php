@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../includes/inicio.php';
 
-// Proteção IDOR: o ID vem exclusivamente da sessão, nunca da URL (?id=).
-$utilizadorId = exigir_autenticacao();
+// Reservas e dados pessoais são áreas exclusivas de utentes.
+$utilizadorId = exigir_papel('utente');
 
 $stmt = db()->prepare('SELECT foto FROM utilizadores WHERE id = ? LIMIT 1');
 $stmt->execute([$utilizadorId]);
