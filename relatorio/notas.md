@@ -59,3 +59,21 @@
 - O endereço com o token de recuperação fica no log de acessos do Apache, e o `emails.log` guarda o link em claro (é a simulação do envio). Em produção: envio real de email e sem parâmetros no log.
 - O certificado é autoassinado: o browser avisa, mas a ligação está encriptada.
 - A resposta do "esqueci-me da password" demora um pouco mais quando o email existe (em teoria, mede-se); em produção, o envio faz-se em segundo plano.
+
+## 17. CRUD de salas
+- **O quê:** criar, editar e apagar salas com estado (disponível, indisponível, brevemente); estado numa lista branca; capacidade 1-1000; nome único; apagar exige confirmação e é recusado se houver requisições futuras; ações por POST com CSRF e registadas.
+- **Porquê:** a lista branca impede estados inventados; a recusa de apagar evita que o ON DELETE CASCADE apague as reservas dos utentes sem aviso (a alternativa é pôr a sala indisponível).
+- **Como testei:** estado `aberta` rejeitado, nome repetido, capacidade inválida, apagar sala com requisições.
+- [ ] Evidência recolhida
+
+## 18. Ocupação por dia
+- **O quê:** grelha sala x hora para um dia; data validada com formato exato e comparação do resultado; horas vindas de `horas_permitidas()` (config); uma só consulta para o dia; salas não disponíveis mostram o estado.
+- **Porquê:** uma data inválida não pode provocar erros; uma única consulta evita o problema N+1; os nomes são escapados porque são texto de outros utilizadores (XSS).
+- **Como testei:** `?data=abc`, `?data=2026-02-31`, `?data[]=1`; nome com HTML aparece literal.
+- [ ] Evidência recolhida
+
+## 19. Registos de segurança (extra)
+- **O quê:** página só para administradores, com filtro por evento (lista branca vinda da BD) e limite de 200 linhas.
+- **Porquê:** os logs contêm texto escrito por atacantes (emails, URLs). Sem escape, um `<script>` digitado no login executaria no browser do administrador (stored XSS).
+- **Como testei:** identificador `<b>teste</b>` num login falhado aparece como texto.
+- [ ] Evidência recolhida
