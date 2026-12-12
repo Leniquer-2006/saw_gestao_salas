@@ -12,7 +12,11 @@ $st = db()->prepare('SELECT nome, email, papel, criado_em FROM utilizadores WHER
 $st->execute([$adminId]);
 $admin = $st->fetch();
 
-$total = static fn(string $sql): int => (int)db()->query($sql)->fetchColumn();
+$total = static fn(string $sql): ?int => executar_seguro(
+    static fn(): int => (int)db()->query($sql)->fetchColumn(),
+    null,
+    'admin_resumo'
+);
 $nUtilizadores = $total('SELECT COUNT(*) FROM utilizadores');
 $nBloqueados   = $total('SELECT COUNT(*) FROM utilizadores WHERE ativo = 0');
 $nSalas        = $total('SELECT COUNT(*) FROM salas');
@@ -50,10 +54,10 @@ render_header('Administração', 'admin');
 
             <h2>Resumo</h2>
             <ul>
-                <li>Utilizadores: <?= $nUtilizadores ?> (bloqueados: <?= $nBloqueados ?>)</li>
-                <li>Salas: <?= $nSalas ?></li>
-                <li>Requisições a partir de hoje: <?= $nReservas ?></li>
-                <li>Logins falhados nas últimas 24 horas: <?= $nFalhas ?></li>
+                <li>Utilizadores: <?= $nUtilizadores ?? 'n/d' ?> (bloqueados: <?= $nBloqueados ?? 'n/d' ?>)</li>
+                <li>Salas: <?= $nSalas ?? 'n/d' ?></li>
+                <li>Requisições a partir de hoje: <?= $nReservas ?? 'n/d' ?></li>
+                <li>Logins falhados nas últimas 24 horas: <?= $nFalhas ?? 'n/d' ?></li>
             </ul>
         </article>
     </div>

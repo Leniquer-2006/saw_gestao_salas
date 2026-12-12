@@ -3,7 +3,7 @@
 -- sem aspas nem barras). Se deixar o texto de exemplo, essa passa a ser a password.
 -- Executar como root no phpMyAdmin (separador SQL). Nunca escrever a password no chat nem no relatório.
 
-CREATE USER IF NOT EXISTS 'salas_app'@'localhost' IDENTIFIED BY 'ESCOLHA_UMA_PASSWORD';
+CREATE USER IF NOT EXISTS 'salas_app'@'localhost' IDENTIFIED BY 'PASSWORD';
 GRANT SELECT, INSERT, UPDATE, DELETE ON gestao_salas.* TO 'salas_app'@'localhost';
 FLUSH PRIVILEGES;
 

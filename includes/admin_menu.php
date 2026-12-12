@@ -12,6 +12,7 @@ function render_admin_menu(string $ativa): void
         'utilizadores' => ['/admin/utilizadores.php', 'Utilizadores'],
         'salas'        => ['/admin/salas.php',        'Gestão de Salas'],
         'ocupacao'     => ['/admin/ocupacao.php',     'Ocupação'],
+        'utilizacao'   => ['/admin/utilizacao.php',   'Utilização'],
         'logs'         => ['/admin/logs.php',         'Registos'],
     ];
 

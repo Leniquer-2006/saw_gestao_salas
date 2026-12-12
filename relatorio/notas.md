@@ -77,3 +77,26 @@
 - **Porquê:** os logs contêm texto escrito por atacantes (emails, URLs). Sem escape, um `<script>` digitado no login executaria no browser do administrador (stored XSS).
 - **Como testei:** identificador `<b>teste</b>` num login falhado aparece como texto.
 - [ ] Evidência recolhida
+
+## 22. Try/catch sem interromper a aplicação
+- **O quê:** `executar_seguro()` para blocos não críticos (resumo do painel, estatísticas): se falham, o erro é registado com referência e a página continua; falhas esperadas (UNIQUE) tratadas com `catch` específico; transações com rollback; operações críticas deixam o erro subir para a página 500.
+- **Porquê:** um erro pequeno não deve derrubar a página toda, mas também não pode ser escondido: fica sempre no log, e o utilizador nunca vê a mensagem técnica.
+- **Como testei:** consulta estragada de propósito: a página mostra "n/d" e o log tem a linha `RECUPERADO:...`.
+- [ ] Evidência recolhida
+
+## 23. Utilização das salas (extra)
+- **O quê:** filtros por período, sala e estado; requisições, utilizadores distintos, taxa de ocupação e horas de pico.
+- **Porquê:** permite ao administrador perceber o uso real das salas. Filtros validados no servidor (datas exatas, período máximo, lista branca), LEFT JOIN para mostrar salas sem uso, SQL só com texto fixo e dados em parâmetros.
+- **Definição assumida:** ocupação = requisições ÷ (horas por dia × dias úteis do período).
+- [ ] Evidência recolhida
+- ## 24. Verificação em dois passos (2FA por email)
+- **O quê:** depois da password certa não se abre sessão: envia-se um código de 6 dígitos (`random_int`) por email (simulado em `logs/emails.log`). Só o hash do código fica na BD; vale 10 minutos, uma só vez, máximo de 5 tentativas por código e 10 falhas por conta; a tentativa é gasta de forma atómica antes de comparar. Obrigatório para administradores, opcional para utentes. Administradores não têm "Remember me".
+- **Porquê:** a password sozinha pode ser roubada; o segundo fator exige acesso ao email. Sem sessão antes do código, não há forma de contornar o passo. O limite de tentativas é essencial: só há 1 milhão de códigos.
+- **Limitação:** com 6 dígitos o hash simples não protege contra força bruta offline se a BD for lida (mitigado pela validade de 10 minutos); em produção usaria HMAC com um segredo do servidor.
+- **Como testei:** acesso a `/admin` sem código; 5 códigos errados; código expirado e reutilizado; reenvio com espera; `codigo[]=1`; sem CSRF.
+- [ ] Evidência recolhida
+
+## 25. Gestão de administradores
+- **O quê:** o administrador promove utentes a administrador e despromove-os, com reautenticação por password (limitada a 5 falhas), nunca na própria conta, sempre com pelo menos um administrador ativo; o papel novo é texto fixo no código; tudo registado em `logs`.
+- **Porquê:** é a operação mais sensível do sistema. A reautenticação impede que uma sessão de administrador roubada crie novos administradores; o papel nunca vem do formulário; o efeito é imediato porque o papel é lido da BD a cada pedido.
+- [ ] Evidência recolhida

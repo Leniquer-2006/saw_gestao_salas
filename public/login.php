@@ -35,13 +35,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erro = 'Autenticação inválida: email ou password incorretos.';
         } else {
             $id = (int)$utilizador['id'];
-            abrir_sessao_utilizador($id);          // muda o ID da sessão e o token CSRF
-            if ($lembrar) {
-                remember_emitir($id);              // "Remember me": cookie com selector + validator
+
+            if (exige_2fa($utilizador)) {
+                // Password certa, mas ainda NÃO há sessão: falta o código enviado por email
+                if (iniciar_desafio_2fa($utilizador, $lembrar)) {
+                    registar_evento('login_2fa_pedido', $id, $email);
+                    header('Location: /verificar_2fa.php');
+                    exit;
+                }
+                $erro = 'Demasiadas falhas de verificação. Tente novamente dentro de '
+                    . (int)cfg('login.bloqueio_min', 15) . ' minutos.';
+            } else {
+                abrir_sessao_utilizador($id);          // muda o ID da sessão e o token CSRF
+                if ($lembrar && $utilizador['papel'] !== 'admin') {
+                    remember_emitir($id);              // administradores nunca têm "Remember me"
+                }
+                registar_evento('login_ok', $id, $email, $lembrar ? 'com remember me' : '');
+                header('Location: ' . destino_apos_login($utilizador));
+                exit;
             }
-            registar_evento('login_ok', $id, $email, $lembrar ? 'com remember me' : '');
-            header('Location: ' . destino_apos_login($utilizador));
-            exit;
         }
     }
 }

@@ -102,11 +102,8 @@ function abrir_sessao_utilizador(int $utilizadorId): void
 }
 
 // ============================================================
-// Passwords, registo e login
+// Leitura segura de parâmetros
 // ============================================================
-
-// Hash falso: gasta o mesmo tempo quando o email não existe (impede enumerar contas por tempo de resposta)
-const HASH_FALSO = '$2y$12$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZabcde';
 
 /** Lê um campo POST como texto. Se vier outro tipo (ex.: campo[]=1), devolve ''. */
 function post_texto(string $campo): string
@@ -114,6 +111,20 @@ function post_texto(string $campo): string
     $v = $_POST[$campo] ?? '';
     return is_string($v) ? $v : '';
 }
+
+/** Lê um parâmetro GET como texto. Se vier outro tipo (ex.: data[]=1), devolve o valor por omissão. */
+function get_texto(string $campo, string $padrao = ''): string
+{
+    $v = $_GET[$campo] ?? $padrao;
+    return is_string($v) ? $v : $padrao;
+}
+
+// ============================================================
+// Passwords, registo e login
+// ============================================================
+
+// Hash falso: gasta o mesmo tempo quando o email não existe (impede enumerar contas por tempo de resposta)
+const HASH_FALSO = '$2y$12$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZabcde';
 
 /** Devolve a lista de requisitos de password que NÃO foram cumpridos (vazia = password forte). */
 function requisitos_password(string $p): array
@@ -142,7 +153,7 @@ function gerar_hash_password(string $p): string
 function autenticar(string $email, string $password): ?array
 {
     $st = db()->prepare(
-        'SELECT id, nome, email, password_hash, papel, ativo FROM utilizadores WHERE email = ?'
+        'SELECT id, nome, email, password_hash, papel, ativo, dois_fatores FROM utilizadores WHERE email = ?'
     );
     $st->execute([mb_strtolower(trim($email))]);
     $u = $st->fetch();
@@ -196,7 +207,7 @@ function login_bloqueado(string $email): bool
     return (int)$st->fetchColumn() >= $max * 4;
 }
 
-/** Para onde vai cada papel depois do login (ajustar aos nomes das páginas do projeto). */
+/** Para onde vai cada papel depois do login. */
 function destino_apos_login(array $u): string
 {
     return $u['papel'] === 'admin' ? '/admin/index.php' : '/index.php';
