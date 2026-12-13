@@ -84,3 +84,26 @@ CREATE TABLE codigos_2fa (
   INDEX (utilizador_id, usado),
   FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+
+CREATE TABLE comentarios (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  requisicao_id INT UNSIGNED NOT NULL,
+  utilizador_id INT UNSIGNED NOT NULL,
+  sala_id INT UNSIGNED NOT NULL,
+  tipo ENUM('avaliacao','avaria','sugestao') NOT NULL,
+  nota TINYINT UNSIGNED NULL,
+  texto VARCHAR(1000) NOT NULL,
+  estado ENUM('aberto','em_analise','resolvido') NOT NULL DEFAULT 'aberto',
+  resposta_admin VARCHAR(1000) NULL,
+  respondido_por INT UNSIGNED NULL,
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  atualizado_em DATETIME NULL,
+  UNIQUE KEY uq_comentario_requisicao (requisicao_id),
+  INDEX (estado, criado_em),
+  INDEX (sala_id),
+  FOREIGN KEY (requisicao_id) REFERENCES requisicoes(id) ON DELETE CASCADE,
+  FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id) ON DELETE CASCADE,
+  FOREIGN KEY (sala_id) REFERENCES salas(id) ON DELETE CASCADE,
+  FOREIGN KEY (respondido_por) REFERENCES utilizadores(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
