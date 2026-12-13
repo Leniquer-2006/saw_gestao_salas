@@ -14,6 +14,7 @@ function render_admin_menu(string $ativa): void
         'ocupacao'     => ['/admin/ocupacao.php',     'Ocupação'],
         'utilizacao'   => ['/admin/utilizacao.php',   'Utilização'],
         'logs'         => ['/admin/logs.php',         'Registos'],
+        'comentarios'  => ['/admin/comentarios.php',  'Comentários'],
     ];
 
     $partes = [];

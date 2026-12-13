@@ -16,6 +16,7 @@ require_once __DIR__ . '/remember.php';
 require_once __DIR__ . '/recuperacao.php';
 require_once __DIR__ . '/seguro.php';
 require_once __DIR__ . '/dois_fatores.php';
+REQUIRE_ONCE __DIR__ . '/comentarios.php';
 
 
 date_default_timezone_set((string)cfg('app.fuso', 'Europe/Lisbon'));

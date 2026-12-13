@@ -100,3 +100,9 @@
 - **O quê:** o administrador promove utentes a administrador e despromove-os, com reautenticação por password (limitada a 5 falhas), nunca na própria conta, sempre com pelo menos um administrador ativo; o papel novo é texto fixo no código; tudo registado em `logs`.
 - **Porquê:** é a operação mais sensível do sistema. A reautenticação impede que uma sessão de administrador roubada crie novos administradores; o papel nunca vem do formulário; o efeito é imediato porque o papel é lido da BD a cada pedido.
 - [ ] Evidência recolhida
+- ## 26. Comentários dos utentes (extra)
+- **O quê:** o utente comenta uma requisição sua depois de ela ter começado (avaliação, avaria ou sugestão, nota opcional, até 1000 caracteres); um comentário por requisição; limite por hora; o administrador filtra, responde e muda o estado (aberto, em análise, resolvido), e o utente vê a resposta.
+- **Porquê:** liga o feedback a uma utilização real (sem comentários falsos), permite tratar avarias de material, e a resposta fecha o ciclo com o utente.
+- **Segurança:** o ID do utilizador vem da sessão e a requisição é verificada com `AND utilizador_id = ?` (IDOR → 404 e registo); a regra "já começou" é calculada pela BD; `UNIQUE (requisicao_id)` impede duplicados concorrentes; CSRF; listas brancas (tipo, nota, estado, filtros); texto sempre escapado (stored XSS); limite por hora; alterações do administrador registadas em `logs`.
+- **Como testei:** IDOR, requisição futura, duplo envio, valores inválidos, XSS, CSRF, limite por hora.
+- [ ] Evidência recolhida
