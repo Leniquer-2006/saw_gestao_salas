@@ -29,7 +29,7 @@ render_header('Início', 'inicio');
                 <?= svg_logo() ?>
                 <span>Plataforma de Reservas</span>
             </span>
-            <h1 class="hero-title">Gestor de <span class="text-accent">Salas</span></h1>
+            <h1 class="hero-title">Gestão de <span class="text-accent">Salas</span></h1>
             <p class="hero-subtitle">
                 Reserve, gerencie e organize as salas de forma simples, segura e eficiente.
             </p>

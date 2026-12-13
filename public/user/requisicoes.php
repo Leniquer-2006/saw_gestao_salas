@@ -103,6 +103,7 @@ render_header('As Minhas Requisições', 'requisicoes');
                                 (string)$req['data'] . ' ' . (string)$req['hora_inicio']
                             );
                             $podeCancelar = $inicioBloco !== false && $inicioBloco > $agora;
+                            $podeComentar = $inicioBloco !== false && $inicioBloco <= $agora;
                             ?>
                             <tr>
                                 <td><strong><?= e((string)$req['sala_nome']) ?></strong></td>
@@ -123,7 +124,11 @@ render_header('As Minhas Requisições', 'requisicoes');
                                             <input type="hidden" name="requisicao_id" value="<?= (int)$req['id'] ?>">
                                             <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
                                         </form>
-                                    <?php else: ?>
+                                    <?php endif; ?>
+                                    <?php if ($podeComentar): ?>
+                                        <a href="/user/comentar.php?requisicao=<?= (int)$req['id'] ?>"
+                                           class="btn btn-secondary btn-sm">Comentar / ver comentário</a>
+                                    <?php elseif (!$podeCancelar): ?>
                                         <span class="form-hint">—</span>
                                     <?php endif; ?>
                                 </td>

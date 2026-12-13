@@ -37,4 +37,6 @@ return [
         'max_bytes' => 2097152,          // 2 MB
         'tipos'     => ['image/jpeg', 'image/png', 'image/webp'],
     ],
+
+    'comentarios' => ['max_por_hora' => 5],
 ];

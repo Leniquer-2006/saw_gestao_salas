@@ -20,7 +20,7 @@ if ($pendente === null) {
 }
 $uid = (int)$pendente['uid'];
 
-$st = db()->prepare('SELECT id, nome, email, papel, ativo FROM utilizadores WHERE id = ?');
+$st = db()->prepare('SELECT id, nome, email, papel, ativo, dois_fatores FROM utilizadores WHERE id = ?');
 $st->execute([$uid]);
 $u = $st->fetch();
 if ($u === false || (int)$u['ativo'] !== 1) {
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lembrar = (bool)($pendente['lembrar'] ?? false);
         cancelar_desafio_2fa();
         abrir_sessao_utilizador($uid);                  // só agora há sessão autenticada
-        if ($lembrar && $u['papel'] !== 'admin') {
+        if ($lembrar && $u['papel'] !== 'admin' && (int)$u['dois_fatores'] !== 1) {
             remember_emitir($uid);
         }
         registar_evento('login_ok', $uid, (string)$u['email'], 'com 2FA');

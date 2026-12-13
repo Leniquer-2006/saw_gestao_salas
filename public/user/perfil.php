@@ -10,7 +10,8 @@ require_once __DIR__ . '/../../includes/upload.php';
 $utilizadorId = exigir_papel('utente');
 
 $stmt = db()->prepare(
-    'SELECT id, nome, email, password_hash, papel, foto, criado_em FROM utilizadores WHERE id = ? LIMIT 1'
+    'SELECT id, nome, email, password_hash, papel, foto, dois_fatores, criado_em
+     FROM utilizadores WHERE id = ? LIMIT 1'
 );
 $stmt->execute([$utilizadorId]);
 $utilizador = $stmt->fetch();
@@ -92,6 +93,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             registar_evento('password_alterada', $utilizadorId, null, 'Password alterada pelo utilizador');
             definir_flash('success', 'Password alterada com sucesso.');
+            header('Location: /user/perfil.php');
+            exit;
+        }
+    } elseif ($acao === 'dois_fatores') {
+        $estado = post_texto('dois_fatores');
+        $passwordAtual = post_texto('password_atual_2fa');
+
+        if (!in_array($estado, ['0', '1'], true)) {
+            $erros[] = 'Opção de verificação em dois fatores inválida.';
+        } elseif (!password_verify($passwordAtual, (string)$utilizador['password_hash'])) {
+            $erros[] = 'A password atual está incorreta.';
+        } else {
+            $ativado = (int)$estado;
+            db()->prepare('UPDATE utilizadores SET dois_fatores = ? WHERE id = ? AND papel = ?')
+                ->execute([$ativado, $utilizadorId, 'utente']);
+            if ($ativado === 1) {
+                remember_revogar_todos($utilizadorId);
+            }
+
+            registar_evento(
+                $ativado === 1 ? '2fa_utente_ativado' : '2fa_utente_desativado',
+                $utilizadorId
+            );
+            definir_flash(
+                'success',
+                $ativado === 1
+                    ? 'Verificação em dois fatores ativada. Será pedida no próximo login.'
+                    : 'Verificação em dois fatores desativada. A alteração aplica-se no próximo login.'
+            );
             header('Location: /user/perfil.php');
             exit;
         }
@@ -192,6 +222,31 @@ render_header('O Meu Perfil', 'perfil');
                     </div>
 
                     <button type="submit" class="btn btn-secondary">Atualizar Palavra-passe</button>
+                </form>
+            </article>
+
+            <article class="card">
+                <h2 class="card-title">Verificação em Dois Fatores</h2>
+                <p class="form-hint">
+                    Quando ativada, será pedido um código no próximo login. Em desenvolvimento, o código fica em
+                    <code>logs/emails.log</code>; não é enviado um email real.
+                </p>
+                <form method="post" action="/user/perfil.php" class="form-stack">
+                    <?= csrf_campo() ?>
+                    <input type="hidden" name="acao" value="dois_fatores">
+                    <div class="form-group">
+                        <label for="dois_fatores">Estado</label>
+                        <select id="dois_fatores" name="dois_fatores" class="form-control">
+                            <option value="0" <?= (int)$utilizador['dois_fatores'] === 0 ? ' selected' : '' ?>>Desativada</option>
+                            <option value="1" <?= (int)$utilizador['dois_fatores'] === 1 ? ' selected' : '' ?>>Ativada</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_atual_2fa">Confirme a sua palavra-passe</label>
+                        <input type="password" id="password_atual_2fa" name="password_atual_2fa"
+                               class="form-control" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Guardar preferência</button>
                 </form>
             </article>
         </div>

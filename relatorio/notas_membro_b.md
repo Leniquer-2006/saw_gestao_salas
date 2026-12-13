@@ -55,7 +55,7 @@ Guardar as capturas de ecrã em `relatorio\capturas\` (esta pasta fica fora de `
 - [ ] Evidência recolhida
 
 ## 8. As minhas requisições e cancelamento seguro
-- **O quê:** `public/user/requisicoes.php` lista apenas as reservas onde `utilizador_id` corresponde ao utilizador autenticado e permite cancelar reservas futuras via `POST` com `exigir_csrf()` e `DELETE FROM requisicoes WHERE id = ? AND utilizador_id = ?`.
+- **O quê:** `public/user/requisicoes.php` lista apenas as reservas onde `utilizador_id` corresponde ao utilizador autenticado, permite cancelar reservas futuras via `POST` com `exigir_csrf()` e `DELETE FROM requisicoes WHERE id = ? AND utilizador_id = ?`, e mostra o acesso para comentar/ver o comentário quando a reserva já começou.
 - **Porquê:** Impede cancelamentos por links `GET` (CSRF) e impede que um utilizador cancele reservas de terceiros (IDOR) ou reservas já iniciadas/passadas.
 - **Como testei:** Listagem e cancelamento de reserva futura com registo `reserva_cancelada` na tabela `logs`.
 - **Evidência:** Captura de `public/user/requisicoes.php` antes e depois do cancelamento.
@@ -68,9 +68,8 @@ Guardar as capturas de ecrã em `relatorio\capturas\` (esta pasta fica fora de `
 - **Evidência:** Capturas do ecrã de registo, login e página inicial autenticado.
 - [ ] Evidência recolhida
 
-## 10. Navegação e acessos específicos por papel
-- **O quê:** `includes/layout.php` apresenta no menu administrativo as opções *Administração*, *Gerir Salas* e *Utilizadores*; o logótipo e *Início* continuam a abrir a página inicial. Em `public/index.php`, o administrador continua a ver o Hero e o catálogo, mas não vê o link de utente *Salas* na descrição do catálogo; os utentes continuam a ver esse link. As páginas de perfil, avatar, grelha horária, requisições e criação de reservas em `public/user/` exigem agora o papel `utente`. Em `includes/admin_menu.php`, a opção *Salas* passou a chamar-se *Gestão de Salas*.
-- **Porquê:** Mantém a página inicial/catálogo conforme o enunciado, separa as operações administrativas das reservas de utente e impede que um administrador use diretamente as páginas de reserva.
-- **Como testei:** Executado `php -l` nos 32 ficheiros PHP do projeto, sem erros de sintaxe. A navegação autenticada para cada papel ainda deve ser confirmada no browser.
+- **O quê:** `includes/layout.php` mostra aos utilizadores autenticados apenas *Início* na navegação principal e um avatar circular que abre um menu de perfil. Para administradores, o menu dá acesso ao perfil/administração, utilizadores, gestão de salas, ocupação, utilização, registos e comentários; para utentes, dá acesso ao perfil, salas e requisições. Em ambos os menus, a saída é feita por `POST` com CSRF. O logótipo e *Início* continuam a abrir a página inicial. Em `public/index.php`, o administrador continua a ver o Hero e o catálogo, mas não vê o link de utente *Salas* na descrição do catálogo; os utentes continuam a ver esse link. As páginas de perfil, avatar, grelha horária, requisições e criação de reservas em `public/user/` exigem agora o papel `utente`. Em `includes/admin_menu.php`, a opção *Salas* passou a chamar-se *Gestão de Salas*.
+- **Porquê:** Mantém a página inicial/catálogo conforme o enunciado, simplifica a navegação dos dois papéis e separa as operações administrativas das reservas de utente.
+- **Como testei:** `php -l includes/layout.php` e `git diff --check` sem erros. A navegação autenticada ainda deve ser confirmada no browser.
 - **Evidência:** Captura da página inicial e dos menus com uma sessão de administrador e uma de utente.
 - [ ] Evidência recolhida

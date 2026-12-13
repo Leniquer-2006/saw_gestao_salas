@@ -23,5 +23,5 @@ function render_admin_menu(string $ativa): void
             ? '<strong>' . e($rotulo) . '</strong>'
             : '<a href="' . e($url) . '" class="text-accent">' . e($rotulo) . '</a>';
     }
-    echo '<p class="admin-menu">', implode(' | ', $partes), '</p>';
+    echo '<div class="admin-menu" aria-label="Navegação administrativa">', implode('', $partes), '</div>';
 }

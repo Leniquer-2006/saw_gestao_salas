@@ -48,8 +48,7 @@
 - [ ] Evidência recolhida
 
 ## 16. Painel de administração
-
-- **O quê:** todas as páginas começam por `exigir_papel('admin')`; bloquear/desbloquear só utentes e nunca a própria conta; ações por POST com CSRF; tudo registado.
+- **O quê:** todas as páginas começam por `exigir_papel('admin')`; bloquear/desbloquear só utentes e nunca a própria conta; ações por POST com CSRF; tudo registado. O administrador também pode editar o próprio nome/email, atualizar a foto com o upload seguro e alterar a password após confirmar a atual, em `public/admin/index.php`.
 - **Porquê:** controlo de acesso verificado na BD a cada pedido; um administrador não pode ficar trancado fora.
 - **Como testei:** um utente a abrir `/admin/` recebe 403 (e `acesso_negado_papel` nos logs); bloquear um utilizador com sessão aberta faz cair a sessão dele no pedido seguinte.
 - [ ] Evidência recolhida
@@ -90,7 +89,7 @@
 - **Definição assumida:** ocupação = requisições ÷ (horas por dia × dias úteis do período).
 - [ ] Evidência recolhida
 - ## 24. Verificação em dois passos (2FA por email)
-- **O quê:** depois da password certa não se abre sessão: envia-se um código de 6 dígitos (`random_int`) por email (simulado em `logs/emails.log`). Só o hash do código fica na BD; vale 10 minutos, uma só vez, máximo de 5 tentativas por código e 10 falhas por conta; a tentativa é gasta de forma atómica antes de comparar. Obrigatório para administradores, opcional para utentes. Administradores não têm "Remember me".
+- **O quê:** depois da password certa não se abre sessão: gera-se um código de 6 dígitos (`random_int`), simulado em `logs/emails.log` (não há envio de email real). Só o hash do código fica na BD; vale 10 minutos, uma só vez, máximo de 5 tentativas por código e 10 falhas por conta; a tentativa é gasta de forma atómica antes de comparar. Obrigatório para administradores; utentes podem ativá-lo ou desativá-lo no perfil, confirmando a password atual, e a preferência aplica-se no login seguinte. Ao ativar 2FA, tokens "Remember me" existentes são revogados, e 2FA não pode ser contornado por login automático.
 - **Porquê:** a password sozinha pode ser roubada; o segundo fator exige acesso ao email. Sem sessão antes do código, não há forma de contornar o passo. O limite de tentativas é essencial: só há 1 milhão de códigos.
 - **Limitação:** com 6 dígitos o hash simples não protege contra força bruta offline se a BD for lida (mitigado pela validade de 10 minutos); em produção usaria HMAC com um segredo do servidor.
 - **Como testei:** acesso a `/admin` sem código; 5 códigos errados; código expirado e reutilizado; reenvio com espera; `codigo[]=1`; sem CSRF.

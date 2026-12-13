@@ -18,13 +18,13 @@ if (!is_string($filtro) || !in_array($filtro, $eventos, true)) {
 if ($filtro !== '') {
     $st = db()->prepare(
         'SELECT criado_em, evento, utilizador_id, identificador, ip, detalhe
-         FROM logs WHERE evento = ? ORDER BY id DESC LIMIT 200'
+         FROM logs WHERE evento = ? ORDER BY id DESC LIMIT 50'
     );
     $st->execute([$filtro]);
 } else {
     $st = db()->query(
         'SELECT criado_em, evento, utilizador_id, identificador, ip, detalhe
-         FROM logs ORDER BY id DESC LIMIT 200'
+         FROM logs ORDER BY id DESC LIMIT 50'
     );
 }
 $registos = $st->fetchAll();

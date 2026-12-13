@@ -155,10 +155,121 @@ img {
     gap: 12px;
 }
 
+.header-profile-actions {
+    flex-shrink: 0;
+}
+
 .nav-user {
     color: var(--text-secondary);
     font-size: 0.9rem;
     margin-right: 4px;
+}
+
+.profile-menu {
+    position: relative;
+}
+
+.profile-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px 5px 5px;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.profile-menu-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.profile-menu-avatar {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border: 1px solid var(--blue-electric);
+    border-radius: 50%;
+}
+
+.profile-menu-chevron,
+.profile-menu-chevron svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
+.profile-menu-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 110;
+    width: 260px;
+    max-height: calc(100vh - 90px);
+    padding: 8px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    overflow-y: auto;
+}
+
+.profile-menu[open] .profile-menu-chevron {
+    transform: rotate(180deg);
+}
+
+.profile-menu-heading {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+}
+
+.profile-menu-heading strong {
+    overflow-wrap: anywhere;
+    color: var(--text-primary);
+    font-size: 0.98rem;
+}
+
+.profile-menu-heading small {
+    color: var(--blue-light);
+}
+
+.profile-menu-link,
+.profile-menu-logout {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    text-align: left;
+}
+
+.profile-menu-link:hover,
+.profile-menu-logout:hover {
+    color: var(--text-primary);
+    background: rgba(0, 157, 255, 0.12);
+}
+
+.profile-menu-divider {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--border-color);
+}
+
+.profile-menu-form {
+    margin: 0;
+}
+
+.profile-menu-logout {
+    cursor: pointer;
 }
 
 .nav-toggle {
@@ -923,10 +1034,10 @@ main {
 
 /* ===== ADMIN PANEL (MENU & TABLES) ===== */
 .admin-menu {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     padding: 10px 14px;
     margin-bottom: 28px;
     background-color: var(--bg-main);
@@ -938,9 +1049,15 @@ main {
 
 .admin-menu a,
 .admin-menu strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
     padding: 7px 14px;
     border-radius: var(--radius-sm);
     font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
 }
 
 .admin-menu a {
@@ -1021,6 +1138,60 @@ main {
     font-size: 0.84rem;
 }
 
+.occupancy-filter {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 760px;
+    margin: 18px 0;
+}
+
+.occupancy-date {
+    display: grid;
+    gap: 6px;
+    width: 210px;
+}
+
+.occupancy-filter .btn {
+    height: 42px;
+}
+
+.occupancy-filter .text-accent {
+    align-self: center;
+    padding: 8px 4px;
+}
+
+.occupancy-table-wrap {
+    width: 100%;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.occupancy-table {
+    min-width: 1120px;
+    margin-bottom: 0;
+}
+
+.occupancy-table th,
+.occupancy-table td {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.occupancy-table th:first-child,
+.occupancy-table td:first-child {
+    width: 150px;
+    min-width: 150px;
+    text-align: left;
+}
+
+.occupancy-room {
+    white-space: nowrap !important;
+}
+
 .table details summary {
     cursor: pointer;
     color: var(--blue-light);
@@ -1061,6 +1232,19 @@ main {
     .table {
         display: block;
         overflow-x: auto;
+    }
+
+    .occupancy-table {
+        display: table;
+        overflow-x: visible;
+    }
+
+    .occupancy-filter {
+        align-items: stretch;
+    }
+
+    .occupancy-date {
+        width: 100%;
     }
 }
 
@@ -1120,6 +1304,21 @@ main {
 
     .admin-form-card {
         position: static;
+    }
+
+    .admin-menu {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-menu a,
+    .admin-menu strong {
+        white-space: normal;
     }
 }
 
@@ -1312,6 +1511,33 @@ main {
     .nav-actions {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .profile-menu {
+        align-self: flex-end;
+    }
+
+    .navbar-authenticated .navbar-inner {
+        gap: 8px;
+        padding: 0 16px;
+    }
+
+    .navbar-authenticated .brand {
+        gap: 6px;
+        font-size: 0.95rem;
+    }
+
+    .navbar-authenticated .brand-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .navbar-authenticated .nav-toggle {
+        margin-left: auto;
+    }
+
+    .profile-menu-panel {
+        width: min(320px, calc(100vw - 48px));
     }
 
     .features-grid,

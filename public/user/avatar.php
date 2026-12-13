@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../includes/inicio.php';
 
-// Reservas e dados pessoais são áreas exclusivas de utentes.
-$utilizadorId = exigir_papel('utente');
+// O avatar é sempre do utilizador autenticado; o ID nunca vem do pedido.
+$utilizadorId = exigir_autenticacao();
 
 $stmt = db()->prepare('SELECT foto FROM utilizadores WHERE id = ? LIMIT 1');
 $stmt->execute([$utilizadorId]);

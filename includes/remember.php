@@ -72,7 +72,7 @@ function remember_login_automatico(): int
     [, $selector, $validator] = $m;
 
     $st = db()->prepare(
-        'SELECT t.id, t.utilizador_id, t.validator_hash, u.ativo, u.papel
+        'SELECT t.id, t.utilizador_id, t.validator_hash, u.ativo, u.papel, u.dois_fatores
          FROM tokens_remember t
          JOIN utilizadores u ON u.id = t.utilizador_id
          WHERE t.selector = ? AND t.expira_em > NOW()'
@@ -97,7 +97,7 @@ function remember_login_automatico(): int
     // Uso único: o token é gasto aqui e substituído por outro
     db()->prepare('DELETE FROM tokens_remember WHERE id = ?')->execute([$t['id']]);
 
-    if ((int)$t['ativo'] !== 1 || $t['papel'] === 'admin') {
+    if ((int)$t['ativo'] !== 1 || $t['papel'] === 'admin' || (int)$t['dois_fatores'] === 1) {
         remember_revogar_todos($uid);
         remember_apagar_cookie();
         return 0;

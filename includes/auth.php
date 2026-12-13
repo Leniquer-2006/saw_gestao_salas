@@ -210,5 +210,5 @@ function login_bloqueado(string $email): bool
 /** Para onde vai cada papel depois do login. */
 function destino_apos_login(array $u): string
 {
-    return $u['papel'] === 'admin' ? '/admin/index.php' : '/index.php';
+    return '/index.php';
 }

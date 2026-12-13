@@ -54,8 +54,8 @@ render_header('Ocupação', 'admin');
                 <div class="alert alert-error" role="alert"><?= e($aviso) ?></div>
             <?php endif; ?>
 
-            <form method="get" class="form-stack">
-                <div class="form-group">
+            <form method="get" class="occupancy-filter">
+                <div class="occupancy-date">
                     <label for="data">Dia</label>
                     <input type="date" id="data" name="data" class="form-control" value="<?= e($dataStr) ?>">
                 </div>
@@ -66,35 +66,37 @@ render_header('Ocupação', 'admin');
 
             <p><?= $total ?> requisição(ões) em <?= e($dataStr) ?>.</p>
 
-            <table class="table">
-                <tr>
-                    <th>Sala</th>
-                    <?php foreach ($horas as $hora): ?>
-                        <th><?= e(substr($hora, 0, 5)) ?></th>
-                    <?php endforeach; ?>
-                </tr>
-                <?php foreach ($salas as $s): ?>
+            <div class="occupancy-table-wrap">
+                <table class="table occupancy-table">
                     <tr>
-                        <td><?= e((string)$s['nome']) ?></td>
+                        <th>Sala</th>
                         <?php foreach ($horas as $hora): ?>
-                            <?php
-                            $ocupante = $mapa[(int)$s['id']][$hora] ?? null;
-                            if ($ocupante !== null) {
-                                $classe = 'ocupado';
-                                $texto  = $ocupante;
-                            } elseif ($s['estado'] !== 'disponivel') {
-                                $classe = 'indisponivel';
-                                $texto  = '(' . $s['estado'] . ')';
-                            } else {
-                                $classe = 'livre';
-                                $texto  = 'livre';
-                            }
-                            ?>
-                            <td class="<?= e($classe) ?>"><?= e($texto) ?></td>
+                            <th><?= e(substr($hora, 0, 5)) ?></th>
                         <?php endforeach; ?>
                     </tr>
-                <?php endforeach; ?>
-            </table>
+                    <?php foreach ($salas as $s): ?>
+                        <tr>
+                            <td class="occupancy-room"><?= e((string)$s['nome']) ?></td>
+                            <?php foreach ($horas as $hora): ?>
+                                <?php
+                                $ocupante = $mapa[(int)$s['id']][$hora] ?? null;
+                                if ($ocupante !== null) {
+                                    $classe = 'ocupado';
+                                    $texto  = $ocupante;
+                                } elseif ($s['estado'] !== 'disponivel') {
+                                    $classe = 'indisponivel';
+                                    $texto  = '(' . $s['estado'] . ')';
+                                } else {
+                                    $classe = 'livre';
+                                    $texto  = 'livre';
+                                }
+                                ?>
+                                <td class="<?= e($classe) ?>"><?= e($texto) ?></td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </table>
+            </div>
         </article>
     </div>
 </section>
