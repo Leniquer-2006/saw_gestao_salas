@@ -77,9 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!password_verify($atual, (string)$utilizador['password_hash'])) {
             $erros[] = 'A password atual está incorreta.';
-        } elseif (!validar_password($nova)) {
-            $min = (int)cfg('password.min_comprimento', 10);
-            $erros[] = "A nova password deve ter pelo menos {$min} caracteres.";
+        } elseif ($falhas = requisitos_password($nova)) {
+            $erros[] = 'A password precisa de: ' . implode(', ', $falhas) . '.';
         } elseif (!hash_equals($nova, $confirmar)) {
             $erros[] = 'A confirmação da nova password não coincide.';
         }
@@ -89,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hash = password_hash($nova, PASSWORD_BCRYPT, ['cost' => $custo]);
             $upd = db()->prepare('UPDATE utilizadores SET password_hash = ? WHERE id = ?');
             $upd->execute([$hash, $utilizadorId]);
+            remember_revogar_todos($utilizadorId);
             session_regenerate_id(true);
 
             registar_evento('password_alterada', $utilizadorId, null, 'Password alterada pelo utilizador');
