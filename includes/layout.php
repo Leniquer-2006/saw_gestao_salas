@@ -31,7 +31,7 @@ function render_header(string $titulo, string $paginaAtiva = 'inicio'): void
     $sessaoAtiva = $u !== null;
     $nomeUtilizador = $sessaoAtiva ? (string)($u['nome'] ?? 'Utente') : '';
     $papel = $sessaoAtiva ? (string)($u['papel'] ?? 'utente') : '';
-    $appNome = 'Gestor de Salas';
+    $appNome = 'Gestão de Salas';
 
     $isActive = static fn (string $chave): string => $paginaAtiva === $chave ? ' class="active"' : '';
     ?>

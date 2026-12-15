@@ -105,3 +105,4 @@
 - **Segurança:** o ID do utilizador vem da sessão e a requisição é verificada com `AND utilizador_id = ?` (IDOR → 404 e registo); a regra "já começou" é calculada pela BD; `UNIQUE (requisicao_id)` impede duplicados concorrentes; CSRF; listas brancas (tipo, nota, estado, filtros); texto sempre escapado (stored XSS); limite por hora; alterações do administrador registadas em `logs`.
 - **Como testei:** IDOR, requisição futura, duplo envio, valores inválidos, XSS, CSRF, limite por hora.
 - [ ] Evidência recolhida
+- [ ] hash_

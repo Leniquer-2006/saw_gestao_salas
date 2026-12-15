@@ -6,7 +6,7 @@ declare(strict_types=1);
  *  - o token (64 hex) só existe no "email"; na BD fica o seu hash SHA-256;
  *  - válido durante recuperacao.validade_min minutos e uma só vez;
  *  - o envio é simulado: o email é escrito em logs/emails.log.
- */
+ */ 
 
 function recuperacao_email_simulado(string $para, string $nome, string $link, int $minutos): void
 {
